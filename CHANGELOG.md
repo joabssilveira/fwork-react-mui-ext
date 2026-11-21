@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [2.4.1](https://github.com/joabssilveira/fwork-react-mui-ext/compare/v2.4.0...v2.4.1) (2026-11-21)
+
+
+### Bug Fixes
+
+* table, modalbox, datepicker, autocompleteclient and accordion ([16beadd](https://github.com/joabssilveira/fwork-react-mui-ext/commit/16beaddafd3711734a488b83db2e99b2d21822da))
+
 ## [2.4.0](https://github.com/joabssilveira/fwork-react-mui-ext/compare/v2.3.4...v2.4.0) (2026-10-07)
 
 

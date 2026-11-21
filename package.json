@@ -14,7 +14,7 @@
     "@types/node": "22.10.5",
     "crypto-js": "4.2.0",
     "fwork-jsts-browser": "0.0.7",
-    "fwork-jsts-common": "2.0.21",
+    "fwork-jsts-common": "^2.2.1",
     "html-webpack-plugin": "5.6.3",
     "husky": "9.1.7",
     "notistack": "3.0.2",
@@ -69,7 +69,7 @@
     "@react-input/mask": "^2.0.4",
     "crypto-js": "^4.2.0",
     "fwork-jsts-browser": "^0.0.7",
-    "fwork-jsts-common": "^2.0.21",
+    "fwork-jsts-common": "^2.2.1",
     "notistack": "^3.0.2",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
@@ -93,5 +93,5 @@
     "pub": "npm run build && npm run release && git push --follow-tags origin main && npm publish"
   },
   "types": "dist/types/index.d.ts",
-  "version": "2.4.0"
+  "version": "2.4.1"
 }
