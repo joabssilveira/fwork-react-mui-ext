@@ -6,6 +6,23 @@ import React, { ReactNode, useEffect, useMemo, useState } from 'react'
 import { TablePaginationActions } from './actions'
 import { StyledTableCell, StyledTableRow, StyledTableRowProps, SupportedLocales, TableComponentSetCurrPageProps } from './common'
 
+export type RowProps<T,> = {
+  onClick?: (event: React.MouseEvent<HTMLTableRowElement, MouseEvent>, item: T) => void
+  onContextMenu?: (event: React.MouseEvent<HTMLTableRowElement, MouseEvent>, item: T) => void
+  onChangeChecked?: (e: React.ChangeEvent<HTMLInputElement, Element>, item: T, checked: boolean) => void
+  onDisableChecked?: (item: T) => boolean
+  onGetItemChecked?: (item: T) => boolean | undefined
+  childBuilder?: (item: T, options: StyledTableRowProps) => React.ReactElement<React.ComponentProps<typeof StyledTableRow>, typeof StyledTableRow>;
+} & StrictOmit<StyledTableRowProps, 'onClick' | 'onContextMenu'>
+
+export const resolveRowProps = <T,>(rowProps: RowProps<T> | ((item: T) => RowProps<T>), item: T): RowProps<T> => {
+  if (typeof rowProps == 'function') {
+    return rowProps(item)
+  }
+
+  return rowProps
+}
+
 export interface TableComponentProps<T> {
   downloadCsv?: boolean,
   bodyList: T[],
@@ -30,13 +47,7 @@ export interface TableComponentProps<T> {
   /**
    * If you set rowProps, you don't need to return a `TableRow` in the `bodyRowBuilder`; `rowProps` already wraps the elements in a `TableRow`.
    */
-  rowProps?: {
-    onClick?: (event: React.MouseEvent<HTMLTableRowElement, MouseEvent>, item: T) => void
-    onContextMenu?: (event: React.MouseEvent<HTMLTableRowElement, MouseEvent>, item: T) => void
-    onChangeChecked?: (e: React.ChangeEvent<HTMLInputElement, Element>, item: T, checked: boolean) => void
-    onDisableChecked?: (item: T) => boolean
-    onGetItemChecked?: (item: T) => boolean | undefined
-  } & StrictOmit<StyledTableRowProps, 'onClick' | 'onContextMenu'>
+  rowProps?: RowProps<T> | ((item: T) => RowProps<T>)
 }
 
 export const TableComponent = <T,>(props: TableComponentProps<T>) => {
@@ -98,18 +109,20 @@ export const TableComponent = <T,>(props: TableComponentProps<T>) => {
 
   // wrapperProps -> tableShadowContainerProps -> tableScrollContainerProps -> tableProps
   return <>
-    <div {...props.wrapperProps}
-      className={`table-and-pagination-wrapper ${props.wrapperProps?.className}`}
+    <div
+      {...props.wrapperProps}
+      className={`table-and-pagination-wrapper ${props.wrapperProps?.className ?? ''}`}
     >
-      <div className={`table-shadow-wrapper ${props.tableShadowContainerProps?.className}`}
+      <div className={`table-shadow-wrapper ${props.tableShadowContainerProps?.className ?? ''}`}
         style={{
           boxShadow: 'rgb(0 0 0 / 16%) 1px 1px 3px',
           borderRadius: 5,
+
           ...props.tableShadowContainerProps?.style,
         }}>
         <div
           {...props.tableScrollContainerProps}
-          className={`table-wrapper ${props.tableScrollContainerProps?.className}`}
+          className={`table-wrapper ${props.tableScrollContainerProps?.className ?? ''}`}
           style={{
             width: '100%',
             overflowX: 'auto',
@@ -117,6 +130,7 @@ export const TableComponent = <T,>(props: TableComponentProps<T>) => {
             clipPath: 'inset(0 round 5px)',
             borderRadius: 5,
             overflow: 'auto',
+
             ...props.tableScrollContainerProps?.style
           }}
         >
@@ -124,45 +138,56 @@ export const TableComponent = <T,>(props: TableComponentProps<T>) => {
             {items.length ? props.header : <></>}
             <TableBody {...props.bodyProps}>
               {items.map((item: T, idx: number) => {
-                return props.rowProps
-                  ? <StyledTableRow
-                    id='TableBaseComponent-StyledTableRow'
-                    odd={props.rowProps?.odd != null ? props.rowProps.odd : true}
-                    hover={props.rowProps?.hover != null ? props.rowProps.hover : true}
-                    key={props.rowProps?.key != null ? props.rowProps.key : idx}
-                    style={{
-                      width: '100%',
-                      cursor: props.rowProps?.onClick ? 'pointer' : 'default',
-                      ...props.rowProps?.style,
-                    }}
-                    onClick={(event: any) => {
-                      props.rowProps?.onClick?.(event, item)
-                    }}
-                    onContextMenu={(event: any) => {
-                      props.rowProps?.onContextMenu?.(event, item)
-                    }}
-                  >
-                    {props.rowProps.onChangeChecked
-                      ? <>
-                        <StyledTableCell style={{ padding: '0 0 0 8px', width: 38, textAlign: 'left', verticalAlign: 'center' }}>
-                          <Checkbox
-                            disabled={props.rowProps.onDisableChecked?.(item)}
-                            // checked={(item as Checkable<T>)._checked}
-                            checked={props.rowProps.onGetItemChecked?.(item) ?? false}
-                            onChange={(e, checked) => {
-                              props.rowProps?.onChangeChecked?.(e, item, checked)
-                            }}
-                            onClick={(e) => e.stopPropagation()}
-                            slotProps={{
-                              input: { 'aria-label': 'controlled' },
-                            }}
-                          />
-                        </StyledTableCell>
 
-                        {props.bodyRowBuilder(item, idx)}
-                      </>
-                      : props.bodyRowBuilder(item, idx)}
-                  </StyledTableRow>
+                const rowProps = props.rowProps ? resolveRowProps(props.rowProps, item) : undefined
+
+                const p: StyledTableRowProps = {
+                  id: 'TableBaseComponent-StyledTableRow',
+                  odd: rowProps?.odd != null ? rowProps.odd : true,
+                  hover: rowProps?.hover != null ? rowProps.hover : true,
+                  key: rowProps?.key != null ? rowProps.key : idx,
+                  style: {
+                    width: '100%',
+                    cursor: rowProps?.onClick ? 'pointer' : 'default',
+                    ...rowProps?.style,
+                  },
+                  onClick: (event: any) => {
+                    rowProps?.onClick?.(event, item)
+                  },
+                  onContextMenu: (event: any) => {
+                    rowProps?.onContextMenu?.(event, item)
+                  },
+                }
+
+                return rowProps
+                  ? <>
+                    <StyledTableRow
+                      {...p}
+                    >
+                      {rowProps.onChangeChecked
+                        ? <>
+                          <StyledTableCell style={{ padding: '0 0 0 8px', width: 38, textAlign: 'left', verticalAlign: 'center' }}>
+                            <Checkbox
+                              disabled={rowProps.onDisableChecked?.(item)}
+                              // checked={(item as Checkable<T>)._checked}
+                              checked={rowProps.onGetItemChecked?.(item) ?? false}
+                              onChange={(e, checked) => {
+                                rowProps?.onChangeChecked?.(e, item, checked)
+                              }}
+                              onClick={(e) => e.stopPropagation()}
+                              slotProps={{
+                                input: { 'aria-label': 'controlled' },
+                              }}
+                            />
+                          </StyledTableCell>
+
+                          {props.bodyRowBuilder(item, idx)}
+                        </>
+                        : props.bodyRowBuilder(item, idx)}
+                    </StyledTableRow>
+
+                    {rowProps.childBuilder?.(item, p)}
+                  </>
                   : props.bodyRowBuilder(item, idx)
               })}
             </TableBody>

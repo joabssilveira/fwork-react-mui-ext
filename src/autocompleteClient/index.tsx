@@ -59,7 +59,7 @@ export const AutocompleteClientComponent = <T extends {}, MaxDepth extends numbe
       updateOptionsWithValueRef.current = doUpdateDataWithValueRef
   }, [])
   React.useEffect(() => {
-     onOptionsChange?.(rest.options ?? options ?? initOptions)
+    onOptionsChange?.(rest.options ?? options ?? initOptions)
   }, [rest.options, options, initOptions])
   const doUpdateDataRef = async (filter: string, keyValue: boolean) => {
     let dataResponse = await getData(filter, keyValue)
@@ -132,11 +132,16 @@ export const AutocompleteClientComponent = <T extends {}, MaxDepth extends numbe
   }, [initOption, inputValueKeyName])
 
   React.useEffect(() => {
+    if (props.value == null || props.value == '') {
+      setInputValue('')
+      return
+    }
+
     const foundOption = options.find(o => props.getOptionKey?.(o) == (typeof props.value == 'string' ? props.value : props.getOptionKey?.(props.value as any)))
     if (foundOption) {
       setInputValue(getNestedProperty(foundOption, inputValueKeyName))
       // console.log(`SETINPUTVALUE->useEffect: [props.value, options, props.getOptionKey, inputValueKeyName]`)
-    }
+    } 
   }, [props.value, options, props.getOptionKey, inputValueKeyName])
 
   const typingTimeout = React.useRef<ReturnType<typeof setTimeout> | null>(null);
