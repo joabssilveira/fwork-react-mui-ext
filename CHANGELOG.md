@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [2.4.3](https://github.com/joabssilveira/fwork-react-mui-ext/compare/v2.4.2...v2.4.3) (2026-12-27)
+
+
+### Bug Fixes
+
+* autocompleteClientComponent, tableComponent ([f3efa25](https://github.com/joabssilveira/fwork-react-mui-ext/commit/f3efa25a583f842bdda2b2ec9839cf98bad004f5))
+
 ### [2.4.2](https://github.com/joabssilveira/fwork-react-mui-ext/compare/v2.4.1...v2.4.2) (2026-12-07)
 
 ### [2.4.1](https://github.com/joabssilveira/fwork-react-mui-ext/compare/v2.4.0...v2.4.1) (2026-11-21)
